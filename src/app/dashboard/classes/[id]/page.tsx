@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import {
@@ -8,6 +9,7 @@ import {
   ArrowLeft,
   BookOpen,
   Trash2,
+  CalendarClock,
 } from "lucide-react";
 import { UserRole } from "@prisma/client";
 import Link from "next/link";
@@ -25,28 +27,26 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { EnrollStudentDialog } from "../_components/enroll-student-dialog";
 import { AddSubjectDialog } from "../_components/add-subject-dialog";
+import { Badge } from "@/components/ui/badge";
+import { AddScheduleDialog } from "../_components/add-schedule-dialog";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
 async function getClassData(id: string) {
-  // 1. Busca a turma e seus relacionamentos
   const classItem = await prisma.class.findUnique({
     where: { id },
     include: {
       gradeLevel: true,
       academicYear: true,
-      // Busca as matérias da turma e o professor vinculado
       classSubjects: {
         include: {
           subject: true,
-          teacher: {
-            include: { user: true }, // Para pegar o nome do professor
-          },
+          teacher: { include: { user: true } },
+          schedules: true,
         },
       },
-      // Busca os alunos
       enrollments: {
         include: {
           student: { include: { user: true } },
@@ -58,7 +58,6 @@ async function getClassData(id: string) {
 
   if (!classItem) return null;
 
-  // 2. Busca dados para os selects (Matérias e Professores disponíveis no sistema)
   const [allSubjects, allTeachers] = await Promise.all([
     prisma.subject.findMany({ orderBy: { name: "asc" } }),
     prisma.teacherProfile.findMany({
@@ -96,7 +95,6 @@ export default async function ClassDetailsPage(props: PageProps) {
 
   const { classItem, allSubjects, allTeachers } = data;
 
-  // Formata lista de professores para o select
   const teacherOptions = allTeachers.map((t) => ({
     id: t.id,
     name: t.user.name,
@@ -107,9 +105,38 @@ export default async function ClassDetailsPage(props: PageProps) {
   const isFull = totalStudents >= capacity;
   const occupancyPercentage = (totalStudents / capacity) * 100;
 
+  const scheduleOptions = classItem.classSubjects.map((cs) => ({
+    id: cs.id,
+    name: cs.subject.name,
+  }));
+
+  const DAYS_ORDER = [
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+  ];
+  const DAYS_LABEL: any = {
+    MONDAY: "Seg",
+    TUESDAY: "Ter",
+    WEDNESDAY: "Qua",
+    THURSDAY: "Qui",
+    FRIDAY: "Sex",
+    SATURDAY: "Sáb",
+  };
+
+  const allSchedules = classItem.classSubjects.flatMap((cs) =>
+    cs.schedules.map((sch) => ({
+      ...sch,
+      subjectName: cs.subject.name,
+      teacherName: cs.teacher?.user.name,
+    }))
+  );
+
   return (
     <div className="space-y-6">
-      {/* HEADER */}
       <div className="flex items-center gap-4">
         <Button variant="outline" size="icon" asChild>
           <Link href="/dashboard/classes">
@@ -140,8 +167,7 @@ export default async function ClassDetailsPage(props: PageProps) {
 
       <Separator />
 
-      {/* STATS */}
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -161,7 +187,6 @@ export default async function ClassDetailsPage(props: PageProps) {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* COLUNA 1: DISCIPLINAS */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-medium flex items-center gap-2">
@@ -211,9 +236,82 @@ export default async function ClassDetailsPage(props: PageProps) {
               )}
             </CardContent>
           </Card>
+
+          <div className="flex items-center justify-between pt-4">
+            <h3 className="text-lg font-medium flex items-center gap-2">
+              <CalendarClock className="w-5 h-5" /> Horário das Aulas
+            </h3>
+            <AddScheduleDialog
+              classId={classItem.id}
+              classSubjects={scheduleOptions}
+            />
+          </div>
+
+          <Card>
+            <CardContent className="p-4">
+              {allSchedules.length === 0 ? (
+                <div className="text-center text-muted-foreground text-sm py-4">
+                  Nenhuma aula agendada.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {DAYS_ORDER.map((day) => {
+                    const daySchedules = allSchedules
+                      .filter((s) => s.dayOfWeek === day)
+                      .sort((a, b) => a.startMinute - b.startMinute);
+
+                    if (daySchedules.length === 0) return null;
+
+                    return (
+                      <div
+                        key={day}
+                        className="border-b last:border-0 pb-3 last:pb-0"
+                      >
+                        <p className="text-xs font-bold text-muted-foreground uppercase mb-2">
+                          {DAYS_LABEL[day]}
+                        </p>
+                        <div className="space-y-2">
+                          {daySchedules.map((sch) => {
+                            const start = `${Math.floor(sch.startMinute / 60)
+                              .toString()
+                              .padStart(2, "0")}:${(sch.startMinute % 60)
+                              .toString()
+                              .padStart(2, "0")}`;
+                            const end = `${Math.floor(sch.endMinute / 60)
+                              .toString()
+                              .padStart(2, "0")}:${(sch.endMinute % 60)
+                              .toString()
+                              .padStart(2, "0")}`;
+
+                            return (
+                              <div
+                                key={sch.id}
+                                className="flex items-center justify-between text-sm bg-gray-50 dark:bg-gray-800/50 p-2 rounded border"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <Badge
+                                    variant="outline"
+                                    className="font-mono text-xs"
+                                  >
+                                    {start} - {end}
+                                  </Badge>
+                                  <span className="font-medium">
+                                    {sch.subjectName}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
-        {/* COLUNA 2: ALUNOS (Já estava pronto) */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-medium flex items-center gap-2">
