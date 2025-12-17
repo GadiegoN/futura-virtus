@@ -10,15 +10,17 @@ import {
   GraduationCap,
   DollarSign,
   Settings,
-  BookA,
+  BookType,
+  BookUser,
 } from "lucide-react";
 import { NavItem } from "@/types/nav";
 
 const dashboardItems: NavItem[] = [
   { title: "Visão Geral", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Alunos", href: "/dashboard/students", icon: BookA },
+  { title: "Alunos", href: "/dashboard/students", icon: BookUser },
   { title: "Turmas", href: "/dashboard/classes", icon: GraduationCap },
   { title: "Professores", href: "/dashboard/teachers", icon: Users },
+  { title: "Disciplinas", href: "/dashboard/subjects", icon: BookType },
   { title: "Financeiro", href: "/dashboard/financial", icon: DollarSign },
   { title: "Configurações", href: "/dashboard/settings", icon: Settings },
 ];
