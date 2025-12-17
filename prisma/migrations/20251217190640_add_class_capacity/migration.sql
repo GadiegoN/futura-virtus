@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "classes" ADD COLUMN     "capacity" INTEGER NOT NULL DEFAULT 30;

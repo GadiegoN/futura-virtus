@@ -308,6 +308,8 @@ model Class {
   name String
   code String @unique
 
+  capacity Int @default(30)
+
   academicYearId String
   academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
 
