@@ -1,0 +1,23 @@
+services:
+  # O Banco de Dados
+  postgres:
+    image: postgres:15-alpine
+    container_name: futura_virtus_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: futura_virtus
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./.docker/postgres-data:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer
+    container_name: futura_virtus_adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
