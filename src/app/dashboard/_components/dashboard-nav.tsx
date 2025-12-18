@@ -12,6 +12,8 @@ import {
   Settings,
   BookType,
   BookUser,
+  CalendarCheck,
+  FileSpreadsheet,
 } from "lucide-react";
 import { NavItem } from "@/types/nav";
 
@@ -21,6 +23,10 @@ const dashboardItems: NavItem[] = [
   { title: "Turmas", href: "/dashboard/classes", icon: GraduationCap },
   { title: "Professores", href: "/dashboard/teachers", icon: Users },
   { title: "Disciplinas", href: "/dashboard/subjects", icon: BookType },
+
+  { title: "Frequência", href: "/dashboard/attendance", icon: CalendarCheck },
+  { title: "Notas", href: "/dashboard/grades", icon: FileSpreadsheet },
+
   { title: "Financeiro", href: "/dashboard/financial", icon: DollarSign },
   { title: "Configurações", href: "/dashboard/settings", icon: Settings },
 ];
@@ -34,7 +40,10 @@ export function DashboardNav() {
     <nav className="grid items-start gap-2 p-4">
       {dashboardItems.map((item, index) => {
         const Icon = item.icon;
-        const isActive = path === item.href;
+        const isActive =
+          item.href === "/dashboard"
+            ? path === "/dashboard"
+            : path === item.href || path.startsWith(`${item.href}/`);
 
         return (
           item.href && (

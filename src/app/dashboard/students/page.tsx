@@ -27,6 +27,7 @@ async function getStudents(): Promise<StudentListDTO[]> {
     status: s.isActive,
     createdAt: s.createdAt,
     registrationNumber: s.studentProfile?.registrationNumber || null,
+    studentProfile: s.studentProfile ? { id: s.studentProfile.id } : null,
   }));
 }
 

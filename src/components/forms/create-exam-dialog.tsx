@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Loader2, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { createExam } from "@/actions/exam-action";
+
+interface Term {
+  id: string;
+  name: string;
+}
+
+interface CreateExamDialogProps {
+  classSubjectId: string;
+  terms: Term[];
+}
+
+export function CreateExamDialog({
+  classSubjectId,
+  terms,
+}: CreateExamDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+
+  async function handleSubmit(formData: FormData) {
+    setIsPending(true);
+
+    const title = formData.get("title") as string;
+    const dateStr = formData.get("date") as string;
+    const academicTermId = formData.get("academicTermId") as string;
+
+    const payload = {
+      classSubjectId,
+      title,
+      date: new Date(dateStr),
+      academicTermId,
+      maxGrade: 10,
+    };
+
+    const result = await createExam(payload);
+    setIsPending(false);
+
+    if (result?.error) {
+      toast.error(result.error);
+    } else {
+      toast.success("Avaliação criada!");
+      setOpen(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <Plus className="w-4 h-4 mr-2" />
+          Nova Avaliação
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Criar Nova Avaliação</DialogTitle>
+        </DialogHeader>
+
+        <form action={handleSubmit} className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label>Título da Prova</Label>
+            <Input name="title" placeholder="Ex: Prova Mensal" required />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Data</Label>
+            <Input type="date" name="date" required />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Bimestre</Label>
+            <Select name="academicTermId" required>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione..." />
+              </SelectTrigger>
+              <SelectContent>
+                {terms.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex justify-end pt-4">
+            <Button type="submit" disabled={isPending}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Criar
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

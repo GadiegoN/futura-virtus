@@ -5,4 +5,7 @@ export type StudentListDTO = {
   registrationNumber: string | null;
   status: boolean;
   createdAt: Date;
+  studentProfile: {
+    id: string;
+  } | null;
 };

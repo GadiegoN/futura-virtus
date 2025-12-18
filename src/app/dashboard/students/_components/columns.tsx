@@ -1,7 +1,14 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
+import {
+  Copy,
+  Eye,
+  FileText,
+  MoreHorizontal,
+  Pencil,
+  UserX,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +21,7 @@ import {
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { StudentListDTO } from "@/types/students";
+import Link from "next/link";
 
 export const columns: ColumnDef<StudentListDTO>[] = [
   {
@@ -65,6 +73,8 @@ export const columns: ColumnDef<StudentListDTO>[] = [
     cell: ({ row }) => {
       const student = row.original;
 
+      const profileId = student.studentProfile?.id;
+
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -78,13 +88,24 @@ export const columns: ColumnDef<StudentListDTO>[] = [
             <DropdownMenuItem
               onClick={() => navigator.clipboard.writeText(student.id)}
             >
-              Copiar ID
+              <Copy className="mr-2 h-4 w-4" /> Copiar ID
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Ver Detalhes</DropdownMenuItem>
-            <DropdownMenuItem>Editar Aluno</DropdownMenuItem>
+            <DropdownMenuItem>
+              <Eye className="mr-2 h-4 w-4" /> Ver Detalhes
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Pencil className="mr-2 h-4 w-4" /> Editar Aluno
+            </DropdownMenuItem>
+            {profileId && (
+              <DropdownMenuItem asChild>
+                <Link href={`/dashboard/students/${profileId}/report-card`}>
+                  <FileText className="mr-2 h-4 w-4" /> Boletim Escolar
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem className="text-red-600">
-              Desativar
+              <UserX className="mr-2 h-4 w-4 text-red-600" /> Desativar
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
