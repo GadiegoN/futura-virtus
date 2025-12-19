@@ -91,8 +91,10 @@ export const columns: ColumnDef<StudentListDTO>[] = [
               <Copy className="mr-2 h-4 w-4" /> Copiar ID
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Eye className="mr-2 h-4 w-4" /> Ver Detalhes
+            <DropdownMenuItem asChild>
+              <Link href={`/dashboard/students/${profileId}`}>
+                <Eye className="mr-2 h-4 w-4" /> Ver Detalhes
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem>
               <Pencil className="mr-2 h-4 w-4" /> Editar Aluno
