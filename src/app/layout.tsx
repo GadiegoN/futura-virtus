@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Alegreya_Sans } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "@/components/ui/sonner";
 
 const alegreyaSans = Alegreya_Sans({
   subsets: ["latin"],
@@ -21,7 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className={`${alegreyaSans.variable} antialiased`}>{children}</body>
+      <body className={`${alegreyaSans.variable} antialiased`}>
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

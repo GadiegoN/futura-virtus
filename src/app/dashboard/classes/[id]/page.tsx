@@ -29,6 +29,9 @@ import { EnrollStudentDialog } from "../_components/enroll-student-dialog";
 import { AddSubjectDialog } from "../_components/add-subject-dialog";
 import { Badge } from "@/components/ui/badge";
 import { AddScheduleDialog } from "../_components/add-schedule-dialog";
+import { BackButton } from "@/components/common/back-button";
+import { RemoveSubjectButton } from "../_components/remove-subject-button";
+import { StudentActionsMenu } from "../_components/unenroll-button";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -138,11 +141,7 @@ export default async function ClassDetailsPage(props: PageProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/dashboard/classes">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
+        <BackButton />
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             {classItem.name}
@@ -223,13 +222,7 @@ export default async function ClassDetailsPage(props: PageProps) {
                           )}
                         </p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-red-600"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      <RemoveSubjectButton id={cs.id} classId={classItem.id} />
                     </div>
                   ))}
                 </div>
@@ -346,26 +339,11 @@ export default async function ClassDetailsPage(props: PageProps) {
                           </p>
                         </div>
                       </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                          >
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link
-                              href={`/dashboard/students/${enrollment.student.id}`}
-                            >
-                              Ver Perfil
-                            </Link>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <StudentActionsMenu
+                        enrollmentId={enrollment.id}
+                        classId={classItem.id}
+                        studentId={enrollment.student.id}
+                      />
                     </div>
                   ))}
                 </div>

@@ -12,6 +12,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
 import { GradeEntryTable } from "../_components/grade-entry-table";
+import { DeleteExamButton } from "../_components/delete-exam-button";
 
 interface PageProps {
   params: Promise<{ classSubjectId: string }>;
@@ -84,18 +85,25 @@ export default async function ManageGradesPage(props: PageProps) {
 
               return (
                 <AccordionItem key={exam.id} value={exam.id}>
-                  <AccordionTrigger className="hover:no-underline bg-gray-200 px-10">
-                    <div className="flex items-center gap-4 text-left">
-                      <span className="font-bold">{exam.title}</span>
-                      <Badge variant="secondary">
-                        {exam.academicTerm.name}
-                      </Badge>
-                      <span className="text-sm text-muted-foreground font-normal">
-                        {format(exam.date, "dd 'de' MMMM", { locale: ptBR })}
-                      </span>
+                  <div className="flex items-center justify-between bg-gray-50 dark:bg-gray-800/50 pr-4">
+                    <AccordionTrigger className="hover:no-underline cursor-pointer px-6 flex-1 py-4 bg-gray-50 border border-gray-400 hover:bg-gray-100 dark:bg-gray-800/50 dark:border-gray-700 dark:hover:bg-gray-700/50">
+                      <div className="flex items-center gap-4 text-left">
+                        <span className="font-bold">{exam.title}</span>
+                        <Badge variant="secondary">
+                          {exam.academicTerm.name}
+                        </Badge>
+                        <span className="text-sm text-muted-foreground font-normal hidden md:inline">
+                          {format(exam.date, "dd 'de' MMMM", { locale: ptBR })}
+                        </span>
+                      </div>
+                    </AccordionTrigger>
+
+                    <div className="shrink-0 ml-2">
+                      <DeleteExamButton examId={exam.id} />
                     </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="p-4 bg-gray-200/50 dark:bg-gray-900/10 rounded-b-lg">
+                  </div>
+
+                  <AccordionContent className="p-4 bg-background border-t">
                     <GradeEntryTable
                       examId={exam.id}
                       students={studentsWithGrades}

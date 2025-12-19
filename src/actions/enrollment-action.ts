@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use server";
 
 import { prisma } from "@/lib/prisma";
@@ -44,5 +45,29 @@ export async function enrollStudent(classId: string, studentId: string) {
   } catch (error) {
     console.error(error);
     return { error: "Erro ao realizar matrícula." };
+  }
+}
+
+export async function unenrollStudent(enrollmentId: string, classId: string) {
+  try {
+    await prisma.enrollment.delete({ where: { id: enrollmentId } });
+    revalidatePath(`/dashboard/classes/${classId}`);
+    return { success: true };
+  } catch (error) {
+    return { error: "Erro ao remover aluno." };
+  }
+}
+
+export async function deleteExam(examId: string) {
+  try {
+    await prisma.exam.delete({
+      where: { id: examId },
+    });
+
+    revalidatePath("/dashboard/grades");
+    return { success: true };
+  } catch (error) {
+    console.error(error);
+    return { error: "Erro ao excluir avaliação." };
   }
 }

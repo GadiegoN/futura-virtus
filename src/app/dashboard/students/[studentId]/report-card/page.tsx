@@ -7,6 +7,7 @@ import { ArrowLeft, FileText } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { PrintButton } from "@/components/common/print-button";
+import { BackButton } from "@/components/common/back-button";
 
 interface PageProps {
   params: Promise<{ studentId: string }>;
@@ -49,11 +50,7 @@ export default async function ReportCardPage(props: PageProps) {
   return (
     <div className="max-w-5xl mx-auto space-y-8 p-6 print:p-0">
       <div className="flex items-center justify-between print:hidden">
-        <Button variant="outline" asChild>
-          <Link href={`/dashboard/students`}>
-            <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
-          </Link>
-        </Button>
+        <BackButton />
         <PrintButton />
       </div>
 

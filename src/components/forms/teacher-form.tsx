@@ -64,7 +64,6 @@ export function TeacherForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid gap-4 md:grid-cols-2">
-          {/* Nome */}
           <FormField
             control={form.control}
             name="name"
@@ -79,7 +78,6 @@ export function TeacherForm() {
             )}
           />
 
-          {/* Especialidade */}
           <FormField
             control={form.control}
             name="specialty"
@@ -96,7 +94,6 @@ export function TeacherForm() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {/* Email */}
           <FormField
             control={form.control}
             name="email"
@@ -115,7 +112,6 @@ export function TeacherForm() {
             )}
           />
 
-          {/* Data de Contratação */}
           <FormField
             control={form.control}
             name="hiringDate"

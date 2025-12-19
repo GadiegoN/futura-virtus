@@ -40,3 +40,24 @@ export async function getSubjects() {
     orderBy: { name: "asc" },
   });
 }
+
+export async function deleteSubject(id: string) {
+  try {
+    const isUsed = await prisma.classSubject.findFirst({
+      where: { subjectId: id },
+    });
+
+    if (isUsed) {
+      return { error: "Não é possível excluir: Disciplina em uso por turmas." };
+    }
+
+    await prisma.subject.delete({
+      where: { id },
+    });
+
+    revalidatePath("/dashboard/subjects");
+    return { success: true };
+  } catch (error) {
+    return { error: "Erro ao excluir disciplina." };
+  }
+}

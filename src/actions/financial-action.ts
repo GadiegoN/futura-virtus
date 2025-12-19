@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use server";
 
@@ -13,6 +14,64 @@ const invoiceSchema = z.object({
   amount: z.coerce.number().min(0.01, "O valor deve ser maior que zero"),
   dueDate: z.date(),
 });
+
+export async function generateMonthlyFees(formData: FormData) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Sem permissão" };
+
+  const adminId = session.user.id;
+
+  const referenceDate = new Date(formData.get("dueDate") as string);
+  const amount = Number(formData.get("amount"));
+  const description = formData.get("description") as string;
+  const classId = formData.get("classId") as string;
+
+  try {
+    const whereClause: any = {
+      role: "STUDENT",
+      isActive: true,
+      studentProfile: { isNot: null },
+    };
+
+    if (classId && classId !== "all") {
+      whereClause.studentProfile.enrollments = {
+        some: {
+          classId: classId,
+          status: "ACTIVE",
+        },
+      };
+    }
+
+    const activeStudents = await prisma.user.findMany({
+      where: whereClause,
+      select: { studentProfile: { select: { id: true } } },
+    });
+
+    if (activeStudents.length === 0)
+      return {
+        error: "Nenhum aluno encontrado para os critérios selecionados.",
+      };
+
+    const invoicesData = activeStudents.map((u) => ({
+      studentId: u.studentProfile!.id,
+      amount: amount,
+      dueDate: referenceDate,
+      description: description,
+      status: InvoiceStatus.PENDING,
+      createdById: adminId,
+    }));
+
+    await prisma.invoice.createMany({
+      data: invoicesData,
+    });
+
+    revalidatePath("/dashboard/financial");
+    return { success: true, count: invoicesData.length };
+  } catch (error) {
+    console.error(error);
+    return { error: "Erro ao gerar mensalidades." };
+  }
+}
 
 export async function createInvoice(formData: FormData) {
   const session = await auth();

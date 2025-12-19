@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CreateInvoiceDialog } from "./_components/create-invoice-dialog";
 import { PayButton } from "./_components/pay-button";
+import { CancelInvoiceItem } from "./_components/invoice-action";
+import { GenerateMonthlyDialog } from "./_components/generate-monthly-dialog";
 
 const STATUS_MAP = {
   PENDING: {
@@ -74,14 +76,26 @@ export default async function FinancialPage() {
     .filter((i) => i.status === "PENDING" || i.status === "OVERDUE")
     .reduce((acc, curr) => acc + Number(curr.amount), 0);
 
+  const classes = await prisma.class.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, code: true },
+  });
+
+  const classOptions = classes.map((c) => ({
+    id: c.id,
+    name: `${c.name} (${c.code})`,
+  }));
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Financeiro</h1>
-        <CreateInvoiceDialog students={studentOptions} />
+        <div className="flex items-center gap-2">
+          <GenerateMonthlyDialog classes={classOptions} />
+          <CreateInvoiceDialog students={studentOptions} />
+        </div>
       </div>
 
-      {/* Cards de Resumo */}
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -197,9 +211,11 @@ export default async function FinancialPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem>Ver Detalhes</DropdownMenuItem>
                           <DropdownMenuItem>Imprimir Recibo</DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-600">
-                            Cancelar Fatura
-                          </DropdownMenuItem>
+
+                          {(invoice.status === "PENDING" ||
+                            invoice.status === "OVERDUE") && (
+                            <CancelInvoiceItem invoiceId={invoice.id} />
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>

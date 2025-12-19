@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
@@ -47,4 +48,28 @@ export async function createTeacher(data: TeacherFormValues) {
 
   revalidatePath("/dashboard/teachers");
   redirect("/dashboard/teachers");
+}
+
+export async function deleteTeacher(userId: string) {
+  try {
+    const teacherProfile = await prisma.teacherProfile.findUnique({
+      where: { userId },
+      include: { classSubjects: true },
+    });
+
+    if (teacherProfile && teacherProfile.classSubjects.length > 0) {
+      return {
+        error: "Não é possível excluir: Professor vinculado a turmas ativas.",
+      };
+    }
+
+    await prisma.user.delete({
+      where: { id: userId },
+    });
+
+    revalidatePath("/dashboard/teachers");
+    return { success: true };
+  } catch (error) {
+    return { error: "Erro ao remover professor." };
+  }
 }
