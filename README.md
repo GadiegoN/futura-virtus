@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Futura Virtus 🎓
 
-## Getting Started
+Sistema moderno de gestão escolar focado em eficiência para professores e administradores. Construído com as tecnologias mais recentes do ecossistema React.
 
-First, run the development server:
+![Status do Projeto](https://img.shields.io/badge/status-em_desenvolvimento-orange)
+![Next.js](https://img.shields.io/badge/Nextjs-16-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
+![Tailwind](https://img.shields.io/badge/TailwindCSS-v4-cyan)
+
+## 🚀 Tecnologias
+
+O projeto utiliza uma stack robusta e performática:
+
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router & Server Actions)
+- **Linguagem:** TypeScript
+- **Estilização:** [TailwindCSS v4](https://tailwindcss.com/) & [Shadcn/UI](https://ui.shadcn.com/)
+- **Banco de Dados:** PostgreSQL
+- **ORM:** [Prisma](https://www.prisma.io/)
+- **Autenticação:** [NextAuth.js v5](https://authjs.dev/) (Auth.js)
+- **Validação:** Zod & React Hook Form
+- **UI Components:** Radix UI, Lucide React, Sonner (Toasts)
+
+## ✨ Funcionalidades Principais
+
+- **Autenticação Segura:** Login protegido com middleware (Proxy) e gestão de sessões via JWT.
+- **Gestão de Turmas e Disciplinas:** Organização hierárquica da escola.
+- **Lançamento de Notas:**
+  - Interface ágil com salvamento automático (`onBlur`) e em lote.
+  - Criação dinâmica de avaliações e provas.
+  - Cálculo automático de médias por bimestre.
+- **Dashboard Interativo:** Visão clara para professores e coordenadores.
+
+## 🛠️ Como Rodar o Projeto
+
+### Pré-requisitos
+
+- Node.js (v20+)
+- pnpm
+- Docker (opcional, para rodar o banco localmente)
+
+### Passo a passo
+
+1. **Clone o repositório:**
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+    git clone [https://github.com/gadiegon/futura-virtus.git](https://github.com/gadiegon/futura-virtus.git)
+    cd futura-virtus
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Instale as dependências:**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+    pnpm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Configure as Variáveis de Ambiente:**
+   Crie um arquivo `.env` na raiz baseado no exemplo abaixo:
 
-## Learn More
+```env
+    # Conexão com o Banco (PostgreSQL)
+    DATABASE_URL="postgresql://user:password@localhost:5432/futuravirtus?schema=public"
 
-To learn more about Next.js, take a look at the following resources:
+    # Segredo para Autenticação (Gere um com: openssl rand -base64 32)
+    AUTH_SECRET="seu-segredo-super-secreto"
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    # URL da Aplicação
+    NEXTAUTH_URL="http://localhost:3000"
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Configure o Banco de Dados:**
 
-## Deploy on Vercel
+```bash
+    pnpm prisma generate
+    pnpm prisma migrate dev --name init
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. **Rode o projeto:**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+    pnpm dev
+```
+
+Acesse `http://localhost:3000`.
+
+## 📂 Estrutura de Pastas Importantes
+
+```text
+src/
+├── actions/       # Server Actions (Lógica de Backend/Mutations)
+├── app/           # Rotas do Next.js (App Router)
+├── components/    # Componentes React Reutilizáveis
+│   ├── ui/        # Componentes base do Shadcn (Button, Input, etc)
+│   └── forms/     # Formulários complexos
+│   └── common/
+├── lib/           # Configurações de libs (Prisma, Utils)
+└── types/         # Definições de tipos TypeScript globais
+```
+
+## 📝 Notas de Desenvolvimento
+
+- **Proxy vs Middleware:** Este projeto utiliza a convenção de `proxy.ts` (introduzida no Next.js 16) para interceptação de requisições e proteção de rotas.
+- **Server Components:** A maior parte da busca de dados é feita diretamente nos Server Components para performance máxima.

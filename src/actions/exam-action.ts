@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use server";
 
 import { prisma } from "@/lib/prisma";
@@ -9,7 +8,7 @@ const examSchema = z.object({
   classSubjectId: z.uuid(),
   title: z.string().min(3, "Nome da avaliação é obrigatório"),
   date: z.date(),
-  academicTermId: z.uuid("Selecione o bimestre"),
+  academicTermId: z.string().uuid("Selecione o bimestre"),
   maxGrade: z.number().min(1).default(10),
 });
 
@@ -17,7 +16,7 @@ const gradeEntrySchema = z.object({
   examId: z.uuid(),
   grades: z.array(
     z.object({
-      studentId: z.uuid(),
+      studentId: z.string().uuid(),
       grade: z.number().min(0).max(10),
     })
   ),
@@ -70,7 +69,29 @@ export async function createExam(data: z.infer<typeof examSchema>) {
     revalidatePath(`/dashboard/grades/${result.data.classSubjectId}`);
     return { success: true, examId: exam.id };
   } catch (error) {
+    console.error(error);
     return { error: "Erro ao criar avaliação." };
+  }
+}
+
+export async function deleteExam(examId: string) {
+  try {
+    const exam = await prisma.exam.findUnique({
+      where: { id: examId },
+      select: { classSubjectId: true },
+    });
+
+    if (!exam) return { error: "Avaliação não encontrada." };
+
+    await prisma.exam.delete({
+      where: { id: examId },
+    });
+
+    revalidatePath(`/dashboard/grades/${exam.classSubjectId}`);
+    return { success: true };
+  } catch (error) {
+    console.error(error);
+    return { error: "Erro ao excluir avaliação." };
   }
 }
 
@@ -100,7 +121,15 @@ export async function saveGrades(data: z.infer<typeof gradeEntrySchema>) {
       )
     );
 
-    revalidatePath(`/dashboard/grades`);
+    const exam = await prisma.exam.findUnique({
+      where: { id: examId },
+      select: { classSubjectId: true },
+    });
+
+    if (exam) {
+      revalidatePath(`/dashboard/grades/${exam.classSubjectId}`);
+    }
+
     return { success: true };
   } catch (error) {
     console.error(error);
@@ -111,10 +140,16 @@ export async function saveGrades(data: z.infer<typeof gradeEntrySchema>) {
 export async function getExamFormData(classSubjectId: string) {
   const classSubject = await prisma.classSubject.findUnique({
     where: { id: classSubjectId },
-    include: { class: true },
+    include: {
+      class: true,
+    },
   });
 
   if (!classSubject) throw new Error("Disciplina não encontrada");
+
+  if (!classSubject.class.academicYearId) {
+    return { terms: [] };
+  }
 
   await ensureTerms(classSubject.class.academicYearId);
 
